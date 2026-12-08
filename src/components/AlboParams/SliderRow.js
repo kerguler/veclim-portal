@@ -11,6 +11,7 @@ import useDirectorFun from 'customHooks/useDirectorFun';
 import { useCreateSimulationMutation } from 'store';
 import './SliderRow.css';
 import useSimulationUiState from './useSimulationUiState';
+import { getSliderProps, sliderToValue } from 'utils/sliderUtils';
 
 const SliderRow = ({ direction }) => {
   const [taskId, setTaskId] = useState(null);
@@ -70,9 +71,9 @@ const SliderRow = ({ direction }) => {
         toInt(f.humanPopulationSize.value, 1000),
         toInt(f.daysToRunTransmission.value, 60),
         toInt(f.numberOfRepetitions.value, 100),
-        Number(f.vecHumanScaling.value || 50) / 100,
-        Number(f.personalProtection.value || 0),
-        Number(f.vectorControlDelay.value || -1),
+        Number(f.vecHumanScaling.value ?? 0.5),
+        Number(f.personalProtection.value ?? 0),
+        Number(f.vectorControlDelay.value ?? -1),
       ],
     },
   };
@@ -112,33 +113,37 @@ const SliderRow = ({ direction }) => {
             {field.label}
           </label>
 
-          <span className="sim-param-card__value">{field.value}</span>
+          <span className="sim-param-card__value">
+            {field.value}
+          </span>
         </div>
-        <span className="sim-param-card__tooltip">{field.detail}</span>
-        {/* min | slider | max on one row */}
+
+        <span className="sim-param-card__tooltip">
+          {field.detail}
+        </span>
+
         <div className="sim-param-card__range">
           <span className="sim-param-card__limit sim-param-card__limit--min">
             {field.min}
           </span>
+
           <input
             id={inputId}
             className="sim-param-card__slider"
             type="range"
-            min={field.min}
-            max={field.max}
-            step={field.step ?? 1}
-            value={field.value}
+            {...getSliderProps(field)}
             disabled={disableSliders}
             onChange={(e) =>
               dispatch(
                 setSimulationFieldValue({
                   direction,
                   key,
-                  value: Number(e.target.value),
+                  value: sliderToValue(e.target.value, field),
                 })
               )
             }
           />
+
           <span className="sim-param-card__limit sim-param-card__limit--max">
             {field.max}
           </span>
